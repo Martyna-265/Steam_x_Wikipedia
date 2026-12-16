@@ -154,3 +154,18 @@ Twórz tabele jako `EXTERNAL` w formacie ORC (np. w `/user/hive/external/steam_r
 ## Gdy coś nie działa
 
 Komputer bardzo zwalnia albo kontener sam się restartuje – sprawdź `docker stats` i upewnij się, że działa tylko jeden etap naraz.
+
+**HBase:** skrypt albo notebook zgłasza `Zookeeper GET could not be completed` – wbudowany ZooKeeper czasem się zawiesza:
+
+```powershell
+docker compose restart hbase
+```
+
+**Hive zapisuje tabele poza HDFS** (lokalizacja `file:/opt/hive/data/warehouse`). Dotyczy metastore utworzonego przed poprawką konfiguracji z 16.12.2026. Sprawdzenie i naprawa (raz, przy włączonym etapie ingest):
+
+```powershell
+docker exec hiveserver2 beeline -u jdbc:hive2://localhost:10000 -e "DESCRIBE DATABASE default;"
+docker exec hiveserver2 beeline -u jdbc:hive2://localhost:10000 -e "ALTER DATABASE default SET LOCATION 'hdfs://namenode:8020/user/hive/external'; ALTER DATABASE default SET MANAGEDLOCATION 'hdfs://namenode:8020/user/hive/warehouse';"
+```
+
+Poprawna kolumna `location` zaczyna się od `hdfs://namenode:8020`.

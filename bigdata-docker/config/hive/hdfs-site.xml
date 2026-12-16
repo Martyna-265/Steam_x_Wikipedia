@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<!-- Jeden DataNode: pliki zapisywane przez Hive z jedna kopia (domyslnie 3, czyli bloki "under-replicated") -->
+<configuration>
+  <property>
+    <name>dfs.replication</name>
+    <value>1</value>
+  </property>
+</configuration>

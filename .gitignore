@@ -12,3 +12,6 @@ venv/
 .idea/
 Thumbs.db
 .DS_Store
+
+# Zadanie z zajec (materialy prowadzacego, nie do wspolnego repo)
+zadanie/
