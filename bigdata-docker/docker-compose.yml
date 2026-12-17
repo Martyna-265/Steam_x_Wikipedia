@@ -69,7 +69,8 @@ services:
     environment:
       SERVICE_NAME: metastore
       DB_DRIVER: postgres
-      HIVE_CUSTOM_CONF_DIR: /hive_custom_conf
+      # obraz nie ma polecenia find, wiec HIVE_CUSTOM_CONF_DIR nie dziala: pliki montujemy wprost do /opt/hive/conf
+      HADOOP_CONF_DIR: /opt/hive/conf
       SERVICE_OPTS: >-
         -Xmx512m
         -Djavax.jdo.option.ConnectionDriverName=org.postgresql.Driver
@@ -79,7 +80,9 @@ services:
     ports:
       - "9083:9083"
     volumes:
-      - ./config/hive:/hive_custom_conf:ro
+      - ./config/hive/hive-site.xml:/opt/hive/conf/hive-site.xml:ro
+      - ./config/hive/core-site.xml:/opt/hive/conf/core-site.xml:ro
+      - ./config/hive/hdfs-site.xml:/opt/hive/conf/hdfs-site.xml:ro
       - ./jars/postgresql-42.7.4.jar:/opt/hive/lib/postgres.jar:ro
     depends_on: [hive-db, namenode, datanode]
     mem_limit: 900m
@@ -97,13 +100,20 @@ services:
     environment:
       SERVICE_NAME: hiveserver2
       IS_RESUME: "true"
-      HIVE_CUSTOM_CONF_DIR: /hive_custom_conf
+      HADOOP_CONF_DIR: /opt/hive/conf
+      TEZ_CONF_DIR: /opt/hive/conf
+      # plik PID w tmpfs: inaczej po restarcie kontenera stary PID 1 blokuje start ("HiveServer2 running as process 1")
+      HIVESERVER2_PID_DIR: /tmp/hs2-pid
       SERVICE_OPTS: "-Xmx768m -Dhive.metastore.uris=thrift://metastore:9083"
+    tmpfs:
+      - /tmp/hs2-pid
     ports:
       - "10000:10000"
       - "10002:10002"
     volumes:
-      - ./config/hive:/hive_custom_conf:ro
+      - ./config/hive/hive-site.xml:/opt/hive/conf/hive-site.xml:ro
+      - ./config/hive/core-site.xml:/opt/hive/conf/core-site.xml:ro
+      - ./config/hive/hdfs-site.xml:/opt/hive/conf/hdfs-site.xml:ro
     depends_on: [metastore]
     mem_limit: 1300m
     restart: unless-stopped
@@ -155,7 +165,8 @@ services:
       - nifi_flowfile:/opt/nifi/nifi-current/flowfile_repository
       - nifi_content:/opt/nifi/nifi-current/content_repository
       - nifi_provenance:/opt/nifi/nifi-current/provenance_repository
-      - ./data/input:/opt/nifi/input
+      - ./data/input:/opt/nifi/nifi-current/data/input
+      - ./data/output:/opt/nifi/nifi-current/data/output
       - ./config/hadoop:/opt/nifi/hadoop-conf:ro
     mem_limit: 1600m
     stop_grace_period: 60s
