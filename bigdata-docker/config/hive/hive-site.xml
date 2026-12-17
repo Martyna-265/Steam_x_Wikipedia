@@ -11,7 +11,8 @@
   <property><name>mapreduce.framework.name</name><value>local</value></property>
   <property><name>tez.local.mode</name><value>true</value></property>
   <property><name>hive.execution.engine</name><value>tez</value></property>
-  <property><name>metastore.metastore.event.db.notification.api.auth</name><value>false</value></property>
+  <property><name>metastore.event.db.notification.api.auth</name><value>false</value></property>
+  <property><name>hive.metastore.event.db.notification.api.auth</name><value>false</value></property>
 
   <!-- magazyn tabel w HDFS -->
   <property><name>metastore.warehouse.dir</name><value>/user/hive/warehouse</value></property>
